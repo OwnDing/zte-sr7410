@@ -341,6 +341,8 @@ python scripts/larktun_tool.py uninstall
 
 先更新到本仓库最新版本。早期版本从 Entware 滚动源下载，旧 Dropbear 已被移走，其他同名包也可能被重建；这会导致 Download failed 或 SHA256 mismatch（[Issue #2](https://github.com/OwnDing/zte-sr7410/issues/2)）。修复版改为本项目固定的 HTTPS Release，保留原来通过设备验证的六个包和全部哈希，不自动升级依赖。
 
+如果只在下载阶段失败，安装器尚未写入路由器的安装目录，可更新后重试。若曾手动修改锁文件或哈希、并已将新版运行库写入 /Plugin/sr7410-ssh，先按卸载章节清理本工具的失败安装，再使用未修改的修复版；不要直接覆盖目录、删除其他安装的链接或替换固件运行库。
+
 下载失败时检查电脑是否能访问 GitHub Releases 及其附件下载域名。也可从 [ssh-deps-v1](https://github.com/OwnDing/zte-sr7410/releases/tag/ssh-deps-v1) 手动下载锁文件列出的六个 .ipk，放入 .cache/entware 或通过 --cache-dir 指定其他目录。已存在但不匹配的缓存会被拒绝；只删除对应的损坏缓存后从固定 Release 重新下载。无需在路由器上下载源码附件。
 
 绝不能通过关闭哈希校验、把 SHA256 改成临时下载文件的值、或者仅换成新版 Dropbear 来绕过错误。完整来源、对应源码、许可和维护方法见 [SSH 固定依赖说明](third_party/ssh/README.md)。
