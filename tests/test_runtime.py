@@ -4,9 +4,10 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+import subprocess
 from unittest.mock import patch
 from sr7410.boot import HOOK, MONITOR, make_boot_bundle
-from sr7410.runtime import package_files, relocate, write_archive
+from sr7410.runtime import fetch, package_files, relocate, write_archive
 
 
 def archive(items):
@@ -20,6 +21,50 @@ def archive(items):
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_release_download_is_verified_and_then_works_offline(self):
+        data = b"fixed public dependency"
+        package = {"filename": "test.ipk", "sha256": hashlib.sha256(data).hexdigest()}
+        url = "https://github.com/OwnDing/zte-sr7410/releases/download/ssh-deps-v1/"
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            with patch("sr7410.runtime.shutil.which", return_value="curl"), \
+                    patch("sr7410.runtime.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess([], 0, stdout=data)
+                self.assertEqual(fetch(package, url, cache), data)
+                self.assertEqual(run.call_args.args[0][-1], url + "test.ipk")
+            with patch("sr7410.runtime.subprocess.run", side_effect=AssertionError("offline")):
+                self.assertEqual(fetch(package, url, cache), data)
+
+    def test_replaced_package_is_rejected_without_writing_cache(self):
+        package = {"filename": "test.ipk", "sha256": hashlib.sha256(b"old").hexdigest()}
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            with patch("sr7410.runtime.shutil.which", return_value="curl"), \
+                    patch("sr7410.runtime.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess([], 0, stdout=b"new")
+                with self.assertRaisesRegex(ValueError, "Package SHA256 mismatch"):
+                    fetch(package, "https://example.invalid/", cache)
+            self.assertEqual(list(cache.iterdir()), [])
+
+    def test_corrupt_cache_is_rejected_without_network_fallback(self):
+        package = {"filename": "test.ipk", "sha256": hashlib.sha256(b"old").hexdigest()}
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            (cache / "test.ipk").write_bytes(b"replaced")
+            with patch("sr7410.runtime.subprocess.run", side_effect=AssertionError("network")):
+                with self.assertRaisesRegex(ValueError, "Cached package SHA256 mismatch"):
+                    fetch(package, "https://example.invalid/", cache)
+
+    def test_missing_release_asset_fails_without_writing_cache(self):
+        package = {"filename": "test.ipk", "sha256": "0" * 64}
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            with patch("sr7410.runtime.shutil.which", return_value="curl"), \
+                    patch("sr7410.runtime.subprocess.run", side_effect=subprocess.CalledProcessError(22, "curl")):
+                with self.assertRaisesRegex(OSError, "pinned GitHub Release"):
+                    fetch(package, "https://example.invalid/", cache)
+            self.assertEqual(list(cache.iterdir()), [])
+
     def test_unknown_binary_is_never_patched(self):
         with self.assertRaisesRegex(ValueError, "upstream binary"):
             relocate("sbin/dropbear", b"/opt/lib fake ELF")

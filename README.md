@@ -36,7 +36,7 @@ Telnet 明文传输，只在可信局域网操作，保持 Wan_Enable=0；SSH �
 
 - Python **3.10 或更新版本**、Git、OpenSSH 客户端（ssh 与 ssh-keygen）。
 - 电脑能访问自己的路由器后台；建议使用网线，或保持连接该路由器的 Wi-Fi。
-- 电脑能下载 GitHub 依赖和 Entware 软件包。
+- 电脑能下载 GitHub 依赖及本项目 Releases 中的固定 SSH 软件包。
 - 路由器 /Plugin 分区至少有 **8 MiB** 可用空间；启用自启时另检查至少 4 MiB 可用。
 
 下载本仓库后，打开终端进入仓库根目录：
@@ -152,7 +152,7 @@ python scripts/router.py install-ssh --host 192.168.5.1 --config private/telnet/
 
 该命令会：
 
-- 下载 entware.lock.json 固定的 Entware 版本，对每个软件包验证预置 SHA256；已验证缓存可离线复用。
+- 从本项目固定的 [ssh-deps-v1 Release](https://github.com/OwnDing/zte-sr7410/releases/tag/ssh-deps-v1) 下载 entware.lock.json 锁定的六个原始 Entware 包，对每个软件包验证既有 SHA256；已验证缓存可离线复用。
 - 构建 aarch64 独立运行包，等长重定位专用二进制中的运行库、配置及 PTY 路径。
 - 在电脑 LAN 地址临时提供**唯一随机 URL**，仅允许目标路由器读取本次安装包，不共享整个工作目录。
 - 通过 wget 下载到 /var，并通过 hexdump 回读完整文件，电脑逐字节核对后才解包执行。无需原厂缺失的 sha256sum 或 base64 命令。
@@ -339,7 +339,11 @@ python scripts/larktun_tool.py uninstall
 
 **Entware 下载失败或 SHA256 不一致？**
 
-本次验证官方源 HTTP 可访问，HTTPS 连接超时，因此锁文件使用官方 HTTP 地址，并强制比对仓库预置 SHA256。网络只传输公开软件包；下载失败可将锁文件指定的原包放入 .cache/entware。绝不能通过关闭哈希校验或替换为网络上临时获取的哈希来绕过错误。
+先更新到本仓库最新版本。早期版本从 Entware 滚动源下载，旧 Dropbear 已被移走，其他同名包也可能被重建；这会导致 Download failed 或 SHA256 mismatch（[Issue #2](https://github.com/OwnDing/zte-sr7410/issues/2)）。修复版改为本项目固定的 HTTPS Release，保留原来通过设备验证的六个包和全部哈希，不自动升级依赖。
+
+下载失败时检查电脑是否能访问 GitHub Releases 及其附件下载域名。也可从 [ssh-deps-v1](https://github.com/OwnDing/zte-sr7410/releases/tag/ssh-deps-v1) 手动下载锁文件列出的六个 .ipk，放入 .cache/entware 或通过 --cache-dir 指定其他目录。已存在但不匹配的缓存会被拒绝；只删除对应的损坏缓存后从固定 Release 重新下载。无需在路由器上下载源码附件。
+
+绝不能通过关闭哈希校验、把 SHA256 改成临时下载文件的值、或者仅换成新版 Dropbear 来绕过错误。完整来源、对应源码、许可和维护方法见 [SSH 固定依赖说明](third_party/ssh/README.md)。
 
 **提示 /var/zsl 被其他软件使用？**
 
@@ -358,13 +362,15 @@ python scripts/larktun_tool.py uninstall
 ~~~text
 scripts/config_tool.py          配置修改入口
 scripts/build_ssh.py            只构建 SSH 运行包，不连接路由器
+scripts/prepare_ssh_release.py  为维护者准备固定公开依赖与源码附件
 scripts/router.py               安装、验证、自启、状态和卸载入口
 scripts/check_public_tree.py    待发布文件隐私检查
 scripts/build_larktun.py        构建固定版本 Larktun 压缩包
 scripts/larktun_tool.py         安装、授权、状态、私网访问、自启与卸载
 sr7410/                        电脑端实现
 router/                        路由器端启动、停止、安装与回退脚本
-entware.lock.json               固定版本、官方地址和 SHA256
+entware.lock.json               固定 SSH Release 地址、原包版本和 SHA256
+third_party/ssh/                对应源码锁文件、许可与发布说明
 larktun.lock.json               固定 Larktun 版本、官方源和 SHA256
 router/larktun/                 Larktun 设备端脚本
 docs/LARKTUN.md                 完整 Larktun 安装与远程访问指南

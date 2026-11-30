@@ -1,5 +1,6 @@
 {
-  "base_url": "http://bin.entware.net/aarch64-k3.10/",
+  "base_url": "https://github.com/OwnDing/zte-sr7410/releases/download/ssh-deps-v1/",
+  "upstream_base_url": "http://bin.entware.net/aarch64-k3.10/",
   "packages": [
     {
       "name": "dropbear",

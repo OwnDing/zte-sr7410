@@ -74,7 +74,9 @@ def fetch(package: dict, base_url: str, cache: Path) -> bytes:
                 data = result.stdout
             except subprocess.SubprocessError as exc:
                 raise OSError(f"Download failed: {package['filename']}; "
-                              "retry or provide the hash-verified package in --cache-dir") from exc
+                              "check access to the pinned GitHub Release, retry, or provide "
+                              "the hash-verified package in --cache-dir; do not update hashes "
+                              "to accept rolling upstream replacements") from exc
         else:
             with urllib.request.urlopen(url, timeout=25) as response:
                 data = response.read(8 * 1024 * 1024 + 1)

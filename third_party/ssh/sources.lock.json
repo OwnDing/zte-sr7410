@@ -1,0 +1,57 @@
+{
+  "entware_revision": "ceb746c9cab52c7ccaac177321d61291cd46c1e7",
+  "sources": [
+    {
+      "component": "Dropbear",
+      "version": "2025.89",
+      "filename": "dropbear-2025.89.tar.bz2",
+      "url": "https://matt.ucc.asn.au/dropbear/releases/dropbear-2025.89.tar.bz2",
+      "bytes": 2374006,
+      "sha256": "0d1f7ca711cfc336dc8a85e672cab9cfd8223a02fe2da0a4a7aeb58c9e113634",
+      "license_files": [
+        "dropbear-2025.89/LICENSE",
+        "dropbear-2025.89/libtomcrypt/LICENSE",
+        "dropbear-2025.89/libtommath/LICENSE"
+      ]
+    },
+    {
+      "component": "glibc",
+      "version": "2.27",
+      "filename": "glibc-2.27.tar.bz2",
+      "url": "https://ftp.gnu.org/gnu/glibc/glibc-2.27.tar.bz2",
+      "bytes": 22367177,
+      "sha256": "e49c919c83579984f7c2442243861d04227e8dc831a08d7bf60cdacfdcd08797",
+      "license_files": [
+        "glibc-2.27/COPYING",
+        "glibc-2.27/COPYING.LIB",
+        "glibc-2.27/LICENSES"
+      ]
+    },
+    {
+      "component": "GCC runtime libraries",
+      "version": "8.4.0",
+      "filename": "gcc-8.4.0.tar.xz",
+      "url": "https://ftp.gnu.org/gnu/gcc/gcc-8.4.0/gcc-8.4.0.tar.xz",
+      "bytes": 63713440,
+      "sha256": "e30a6e52d10e1f27ed55104ad233c30bd1e99cfb5ff98ab022dc941edd1b2dd4",
+      "license_files": [
+        "gcc-8.4.0/COPYING",
+        "gcc-8.4.0/COPYING3",
+        "gcc-8.4.0/COPYING.LIB",
+        "gcc-8.4.0/COPYING3.LIB",
+        "gcc-8.4.0/COPYING.RUNTIME"
+      ]
+    },
+    {
+      "component": "Entware recipes, patches and build configuration",
+      "version": "ceb746c9cab52c7ccaac177321d61291cd46c1e7",
+      "filename": "entware-ceb746c9cab52c7ccaac177321d61291cd46c1e7.tar.gz",
+      "url": "https://codeload.github.com/Entware/Entware/tar.gz/ceb746c9cab52c7ccaac177321d61291cd46c1e7",
+      "bytes": 2616847,
+      "sha256": "8f031ccb8e3cbb83261ed62261e25a04be5f38f020b1ded8542a9b022c9a4879",
+      "license_files": [
+        "Entware-ceb746c9cab52c7ccaac177321d61291cd46c1e7/COPYING"
+      ]
+    }
+  ]
+}
