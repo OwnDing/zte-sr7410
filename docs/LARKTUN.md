@@ -11,7 +11,7 @@
 | 项目 | 本方案 |
 | --- | --- |
 | 程序 | 固定版本 1.86.2-dev20260503，Linux ARM64 静态二进制 |
-| 下载 | 官方国内与国际 HTTPS 通道，逐文件检查预置 SHA256 |
+| 下载 | 两个官方 HTTPS 镜像的固定归档目录 `other/larktun-ipn/1.0.2/`，逐文件核对原始大小和 SHA256 |
 | 闪存 | /Plugin/sr7410-larktun 保存 gzip 程序、CA 证书与私有状态 |
 | RAM | /var/sr7410-larktun 保存解压程序、socket 与日志 |
 | 网络模式 | userspace-networking，不依赖 /dev/net/tun |

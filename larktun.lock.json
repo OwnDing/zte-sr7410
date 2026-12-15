@@ -1,8 +1,8 @@
 {
   "version": "1.86.2-dev20260503",
   "base_urls": [
-    "https://download2.larktun.com/",
-    "https://download.larktun.com/"
+    "https://download2.larktun.com/other/larktun-ipn/1.0.2/",
+    "https://download.larktun.com/other/larktun-ipn/1.0.2/"
   ],
   "binaries": [
     {

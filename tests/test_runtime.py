@@ -75,6 +75,23 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(package_files(archive([("./data.tar.gz", payload, 0o644)])),
                          {"sbin/dropbear": b"ELF"})
 
+    def test_ssh_payload_preserves_executable_interpreter(self):
+        files = {"lib/ld-2.27.so": b"loader", "lib/libc-2.27.so": b"libc",
+                 "sbin/dropbear": b"elf", "start.sh": b"#!/bin/sh",
+                 "settings.conf": b"settings", "authorized_keys": b"key"}
+        links = {"lib/ld-linux-aarch64.so.1": "ld-2.27.so", "sbin/dropbearkey": "dropbear"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "payload.tar.gz"
+            write_archive(path, files, links)
+            with tarfile.open(path) as archive:
+                for link, target in links.items():
+                    member = archive.getmember(link)
+                    self.assertTrue(member.issym())
+                    self.assertEqual(member.linkname, target)
+                for name in files:
+                    executable = name in ("lib/ld-2.27.so", "sbin/dropbear", "start.sh")
+                    self.assertEqual(archive.getmember(name).mode, 0o755 if executable else 0o644, name)
+
     def test_build_reproducibility_and_no_host_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             first, second = Path(directory) / "a.gz", Path(directory) / "b.gz"

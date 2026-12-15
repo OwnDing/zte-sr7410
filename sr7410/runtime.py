@@ -123,7 +123,10 @@ def write_archive(destination: Path, files: dict[str, bytes], links: dict[str, s
                 for name, data in sorted(files.items()):
                     info = tarfile.TarInfo(name)
                     info.size = len(data)
-                    info.mode = 0o755 if name.startswith("sbin/") or name.endswith(".sh") else 0o644
+                    # The kernel also needs execute permission on the ELF interpreter.
+                    executable = (name.startswith("sbin/") or name.endswith(".sh") or
+                                  name == "lib/" + LINKS["ld-linux-aarch64.so.1"])
+                    info.mode = 0o755 if executable else 0o644
                     archive.addfile(info, io.BytesIO(data))
                 for name, target in sorted(links.items()):
                     info = tarfile.TarInfo(name)
