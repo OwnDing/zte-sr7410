@@ -57,10 +57,21 @@ def public_key(path: Path):
     parts = path.read_text().strip().split()
     if len(parts) < 2 or parts[0] != "ssh-ed25519" or not re.fullmatch(r"[A-Za-z0-9+/]+=*", parts[1]):
         raise ValueError("Provide an OpenSSH Ed25519 .pub file, not a private key")
-    result = subprocess.run(["ssh-keygen", "-l", "-f", str(path)],
-                            capture_output=True, text=True)
+    try:
+        result = subprocess.run(["ssh-keygen", "-l", "-f", str(path)],
+                                capture_output=True, text=True, errors="replace")
+    except FileNotFoundError as exc:
+        raise ValueError("本机公钥校验失败，找不到 ssh-keygen，请检查 OpenSSH 和 PATH") from exc
     if result.returncode:
-        raise ValueError("ssh-keygen rejected the public key")
+        # stdout can contain fingerprints and identifying comments.
+        detail = result.stderr.strip().replace(str(path), "<公钥文件>")
+        detail = re.sub(r"ssh-ed25519[^\r\n]*", "<公钥已隐藏>", detail)
+        detail = detail.replace(parts[1], "<密钥数据已隐藏>")
+        raise ValueError(
+            f"本机公钥校验失败（ssh-keygen -l -f <公钥文件>，退出码 {result.returncode}）"
+            f"\nstderr: {detail[:1024] or '无错误输出'}"
+            "\n请在运行脚本的设备上用同一公钥文件单独执行上述命令，反馈前请脱敏。"
+        )
     return (parts[0] + " " + parts[1] + "\n").encode()
 
 
