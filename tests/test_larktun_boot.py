@@ -73,7 +73,8 @@ class LarktunBootTests(unittest.TestCase):
             script.write_text("#!/bin/sh\ntouch " + str(directory / "started") + "\n")
             script.chmod(0o755)
         subprocess.run(["sh", str(hook)], check=True)
-        for _ in range(50):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
             if (self.ssh / "started").exists():
                 break
             time.sleep(0.01)
@@ -81,7 +82,8 @@ class LarktunBootTests(unittest.TestCase):
         self.assertFalse((self.lark / "started").exists())
         (self.lark / "autostart.enabled").touch()
         subprocess.run(["sh", str(hook)], check=True)
-        for _ in range(50):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
             if (self.lark / "started").exists():
                 break
             time.sleep(0.01)

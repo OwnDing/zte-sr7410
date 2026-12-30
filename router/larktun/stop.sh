@@ -16,4 +16,10 @@ if kill -0 "$pid" 2>/dev/null; then
         sleep 1
     done
 fi
+attempt=0
+while [ -d "$RUN/larktund.pid.launch.lock" ]; do
+    attempt=$((attempt + 1))
+    [ "$attempt" -lt 10 ] || { echo "Log launcher has not exited" >&2; exit 1; }
+    sleep 1
+done
 rm -f "$RUN/larktund.pid" "$RUN/larktund.sock"

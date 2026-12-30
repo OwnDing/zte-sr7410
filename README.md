@@ -327,6 +327,20 @@ python scripts/larktun_tool.py uninstall
 
 更多端口、自启升级、证书、空间不足、只 ping 通和私网 SSH 主机校验问题，见 [完整指南](docs/LARKTUN.md)。
 
+## 长时间运行：日志上限与持久诊断
+
+新安装的 Larktun 运行日志总量最多 256 KiB，SSH 运行日志最多 64 KiB。持久数值诊断每 5 分钟采样一次，只保留两份各 64 KiB 的数据文件；闪存可用空间低于保护阈值时暂停写入，不清理其他软件文件。详见 [容量、隐私与记录字段](docs/LOGGING.md)。
+
+已有安装先通过 LAN SSH 更新脚本（会短暂重启 Larktun 和 SSH 监听，不重启路由器）：
+
+~~~bash
+python scripts/update_logging.py --client-dir private/ssh
+python scripts/larktun_tool.py diagnostics-status
+python scripts/larktun_tool.py diagnostics-export --output-dir private/diagnostics-check
+~~~
+
+升级前在电脑创建私有备份，并在应用后核对原节点身份、全部偏好和 Serve；不替换认证状态或二进制。原始试装布局、失败回退和导出方法见 [维护指南](docs/LOGGING.md)。只更新电脑端仓库不会自动更新路由器。
+
 ## 常见问题
 
 **能执行 SSH 命令，却出现 PTY allocation request failed / shell request failed？**
@@ -369,6 +383,7 @@ scripts/router.py               安装、验证、自启、状态和卸载入口
 scripts/check_public_tree.py    待发布文件隐私检查
 scripts/build_larktun.py        构建固定版本 Larktun 压缩包
 scripts/larktun_tool.py         安装、授权、状态、私网访问、自启与卸载
+scripts/update_logging.py      通过 LAN SSH 升级日志上限与持久诊断
 sr7410/                        电脑端实现
 router/                        路由器端启动、停止、安装与回退脚本
 entware.lock.json               固定 SSH Release 地址、原包版本和 SHA256

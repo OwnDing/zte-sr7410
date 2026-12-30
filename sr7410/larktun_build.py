@@ -70,6 +70,8 @@ def build(output=Path("build/larktun-runtime.tar.gz"), cache=Path(".cache/larktu
     files["ca-certificates.crt"] = Path(certifi.where()).read_bytes()
     for script in sorted((ROOT / "router/larktun").glob("*.sh")):
         files[script.name] = script.read_bytes()
+    for name in ("log-writer.sh", "run-logged.sh"):
+        files[name] = (ROOT / "router" / name).read_bytes()
     files["VERSION"] = (lock["version"] + "\n").encode()
     # Account state, Auth Keys and device names are deliberately absent.
     write_archive(output, files, {})

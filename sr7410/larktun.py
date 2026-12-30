@@ -259,13 +259,46 @@ def subnet_status(ssh):
     }, ensure_ascii=False, indent=2))
 
 
+def export_diagnostics(ssh, destination: Path):
+    """Export only the bounded numeric recorder, never raw logs or identity."""
+    collected = {}
+    with stage(ssh) as remote:
+        lock = "/var/sr7410-larktun/diagnostics-write.lock"
+        command = ("umask 077; mkdir " + lock + "; "
+                   "trap 'rmdir " + lock + "' EXIT; "
+                   "for n in metrics.log metrics.log.1; do "
+                   "if test -f " + BASE + "/diagnostics/$n && test ! -L " + BASE + "/diagnostics/$n; "
+                   "then cp " + BASE + "/diagnostics/$n " + remote + "/$n; fi; done")
+        ssh.run("set -e; " + command)
+        for name in ("metrics.log", "metrics.log.1"):
+            if ssh.run(f"if test -f {remote}/{name}; then echo yes; fi").strip() != b"yes":
+                continue
+            data = ssh.read(remote + "/" + name, limit=65536)
+            for line in data.splitlines():
+                if not re.fullmatch(rb"[a-z0-9_]+=[0-9]+(?:\.[0-9]+)?(?: [a-z0-9_]+=[0-9]+(?:\.[0-9]+)?)*", line):
+                    raise ValueError("Unexpected diagnostic format; no raw data exported")
+                fields = [item.split(b"=", 1) for item in line.split()]
+                expected = {b"v", b"t", b"up", b"avail", b"unrec", b"slab", b"cpu", b"idle",
+                            b"load", b"rss", b"threads", b"log", b"varfree", b"flashfree", b"ct"}
+                if len(fields) != len(expected) or {key for key, _ in fields} != expected or dict(fields)[b"v"] != b"1":
+                    raise ValueError("Unexpected diagnostic fields; no raw data exported")
+            collected[name] = data
+    if not collected:
+        raise ValueError("No diagnostic records found")
+    destination.mkdir(mode=0o700, parents=True, exist_ok=False)
+    for name, data in collected.items():
+        private_write(destination / name, data)
+    print(f"已导出数值诊断记录：{destination}；最多 128 KiB，不包含原始日志或节点身份。")
+
+
 def main():
     parser = argparse.ArgumentParser(description="通过已有 SSH 安装、登录和管理 SR7410 Larktun")
     parser.add_argument("action", choices=("install", "login", "status", "expose-router",
                                          "enable-autostart", "disable-autostart",
                                          "start", "stop", "reset-serve", "uninstall",
                                          "configure-remote-ssh", "advertise-subnet",
-                                         "withdraw-subnet", "subnet-status"))
+                                         "withdraw-subnet", "subnet-status", "diagnostics-status",
+                                         "diagnostics-start", "diagnostics-stop", "diagnostics-export"))
     parser.add_argument("--client-dir", type=Path, default=Path("private/ssh"))
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache/larktun"))
     parser.add_argument("--login-server", default="https://hs.larktun.com")
@@ -273,6 +306,8 @@ def main():
     parser.add_argument("--web-port", type=int, default=80)
     parser.add_argument("--ssh-port", type=int, default=22)
     parser.add_argument("--subnet", help="需要宣告/撤销的 LAN IPv4 网段，例如 192.168.1.0/24")
+    parser.add_argument("--output-dir", type=Path, default=Path("private/diagnostics"),
+                        help="导出诊断的全新目录，默认 private/diagnostics")
     args = parser.parse_args()
     try:
         ssh = SSH(args.client_dir.expanduser())
@@ -299,6 +334,11 @@ def main():
             change_subnet(ssh, args.subnet, withdraw=args.action == "withdraw-subnet")
         elif args.action == "subnet-status":
             subnet_status(ssh)
+        elif args.action == "diagnostics-export":
+            export_diagnostics(ssh, args.output_dir.expanduser())
+        elif args.action.startswith("diagnostics-"):
+            action = args.action.removeprefix("diagnostics-")
+            print(ssh.run(BASE + "/diagnostics.sh " + action).decode().strip())
         elif args.action == "disable-autostart":
             print(ssh.run(BASE + "/autostart.sh disable").decode().strip())
         elif args.action in ("start", "stop"):

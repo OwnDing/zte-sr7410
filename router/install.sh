@@ -7,7 +7,7 @@ BASE=/Plugin/sr7410-ssh
 [ "$(uname -m)" = aarch64 ] || { echo "Only aarch64 is supported" >&2; exit 1; }
 [ -d /Plugin ] && [ -w /Plugin ] || { echo "/Plugin is not writable" >&2; exit 1; }
 [ ! -e "$BASE" ] && [ ! -L "$BASE" ] || { echo "$BASE already exists; refusing to overwrite" >&2; exit 1; }
-for command in ip mount hexdump cmp tar awk readlink grep tr; do
+for command in ip mount hexdump cmp tar awk readlink grep tr wc mv; do
     command -v "$command" >/dev/null || { echo "Missing command: $command" >&2; exit 1; }
 done
 # Refuse other software's runtime relocation links; never replace them.

@@ -11,7 +11,7 @@ BASE=/Plugin/sr7410-larktun
 [ -f /Plugin/sr7410-ssh/VERSION ] || {
     echo "Install this repository's SSH runtime first" >&2; exit 1;
 }
-for command in gzip wc cmp tar awk tr readlink; do
+for command in gzip wc cmp tar awk tr readlink grep date df mv hexdump; do
     command -v "$command" >/dev/null || { echo "Missing command: $command" >&2; exit 1; }
 done
 available=$(df -k /Plugin | awk 'END {print $4}')

@@ -284,7 +284,7 @@ python scripts/larktun_tool.py uninstall
 /Plugin/sr7410-larktun/start.sh
 ~~~
 
-日志在 /var/sr7410-larktun/daemon.log，自启日志在 /var/sr7410-larktun-boot.log。日志可能含账号或节点信息，发布前人工脱敏。不要上传 larktund.state 或完整状态 JSON。
+运行日志在 /var/sr7410-larktun/daemon.log 和 .1，总量最多 256 KiB；自启日志在 /var/sr7410-larktun-boot.log。持久数值诊断每 5 分钟记录一次，数据最多 128 KiB，闪存空间不足时暂停写入。已有安装需运行维护升级，不会随 git pull 自动生效。容量、升级、导出和回退见 [有限日志与持久诊断](LOGGING.md)。原始运行日志可能含账号或节点信息，发布前人工脱敏。不要上传 larktund.state 或完整状态 JSON。
 
 ## 常见问题
 

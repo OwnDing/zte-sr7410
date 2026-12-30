@@ -5,6 +5,7 @@ umask 077
 BASE=/Plugin/sr7410-ssh
 RUN=/var/sr7410-ssh
 mkdir -p "$RUN"
+chmod 700 "$RUN"
 [ -f "$BASE/settings.conf" ] || { echo "Missing settings.conf" >&2; exit 1; }
 # shellcheck source=/dev/null
 . "$BASE/settings.conf"
@@ -60,10 +61,11 @@ if [ ! -s "$BASE/dropbear_ed25519_host_key" ]; then
         > "$RUN/keygen.log" 2>&1
 fi
 chmod 600 "$BASE/dropbear_ed25519_host_key" "$BASE/authorized_keys"
-"$BASE/sbin/dropbear" -F -E -s -D "$BASE" \
+"$BASE/run-logged.sh" "$RUN/dropbear.pid" "$RUN/ssh.log" 32768 \
+    "$BASE/sbin/dropbear" -F -E -s -D "$BASE" \
     -r "$BASE/dropbear_ed25519_host_key" \
     -p "$SSH_LAN_IP:$SSH_PORT" -p "127.0.0.1:$SSH_PORT" \
-    -P "$RUN/dropbear.pid" </dev/null > "$RUN/ssh.log" 2>&1 &
+    -P "$RUN/dropbear.pid" </dev/null >/dev/null 2>&1 &
 attempt=0
 until [ -s "$RUN/dropbear.pid" ]; do
     attempt=$((attempt + 1))
